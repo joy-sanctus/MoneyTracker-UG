@@ -138,8 +138,8 @@ h3{margin:0 0 8px;color:#fff}
 
 <script>
 // ===== CHANGE YOUR TESTER CODE HERE =====
-const TESTER_CODE = "MONEY2026";
-// To change code, just change MONEY2026 above to your new code, e.g. "JOY123" and Commit again.
+const TESTER_CODE = "JOEK@33";
+// To change code, just change JOEK@33 above to your new code, e.g. "JOY123" and Commit again.
 // ==========================================
 
 let txs = JSON.parse(localStorage.getItem('mt_txs')||'[]');
@@ -187,7 +187,21 @@ function render(){
   document.getElementById('bars').innerHTML=Object.keys(byCat).length?Object.entries(byCat).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="bar-row"><span>${k}</span><div class="bar"><i style="width:${v/max*100}%"></i></div><b>${fmt(v)}</b></div>`).join(''):'No expenses yet';
   let y=parseInt(fy||new Date().getFullYear());
   document.getElementById('yearGrid').innerHTML=months.map((mn,i)=>{let mm=String(i+1).padStart(2,'0');let ti=txs.filter(t=>t.date.startsWith(y+'-'+mm)&&t.type=='Income').reduce((s,t)=>s+t.amt,0);let te=txs.filter(t=>t.date.startsWith(y+'-'+mm)&&t.type=='Expense').reduce((s,t)=>s+t.amt,0);return `<div><b>${mn}</b><br><span class="inc">+${fmt(ti)}</span><br><span class="exp">-${fmt(te)}</span></div>`}).join('');
-  document.getElementById('txList').innerHTML=filtered.map(t=>{let idx=txs.indexOf(t);return `<tr><td>${t.date}</td><td>${t.desc}</td><td>${t.cat}</td><td><span class="badge ${t.type}">${t.type}</span></td><td>${fmt(t.amt)}</td><td><button class="danger small" onclick="delTx(${idx})">X</button></td></tr>`}).join('')||'<tr><td colspan=6>No transactions</td></tr>';
+  document.getElementById('txList').innerHTML = filtered.map(t => {
+  let idx = txs.indexOf(t);
+  return `<tr>
+    <td>${t.date}</td>
+    <td>${t.desc}</td>
+    <td>${t.cat}</td>
+    <td><span class="badge ${t.type}">${t.type}</span></td>
+    <td>${fmt(t.amt)}</td>
+    <td>
+      <button class="small" style="background:#00a651;margin-right:4px" onclick="editTx(${idx})">Edit</button>
+      <button class="danger small" onclick="delTx(${idx})">Delete</button>
+    </td>
+  </tr>`;
+}).join('') || '<tr><td colspan=6>No transactions</td></tr>';
+
   document.getElementById('catList').innerHTML='Income: '+cats.Income.join(', ')+'<br>Expense: '+cats.Expense.join(', ');
 }
 function exportCSV(){
@@ -223,6 +237,19 @@ fm.onchange=fy.onchange=render;
 document.getElementById('date').value=new Date().toISOString().slice(0,10);
 if(!localStorage.getItem('mt_pin')){document.getElementById('pinConfirm').classList.remove('hidden');}else{document.getElementById('lockText').textContent='Enter your PIN to unlock';}
 updateCats();render();
+  function editTx(i) {
+  let tx = txs[i];
+  let newDesc = prompt('Enter new description:', tx.desc);
+  if (newDesc === null) return; // User cancelled
+  let newAmt = parseFloat(prompt('Enter new amount:', tx.amt));
+  if (isNaN(newAmt)) {
+    alert('Invalid amount');
+    return;
+  }
+  tx.desc = newDesc;
+  tx.amt = newAmt;
+  save();
+}
 </script>
 </body>
 </html>
