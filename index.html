@@ -11,9 +11,9 @@ body{font-family:system-ui;background:#f6f7fb;margin:0;padding:16px}
 .card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
 input,select,button{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #ddd;font-size:16px;box-sizing:border-box}
 button{background:#111;color:#fff;border:0;font-weight:700;cursor:pointer}
-http://button.green{background:#16a34a}
-http://button.red{background:#dc2626}
-http://button.orange{background:#ea580c}
+button.green{background:#16a34a}
+button.red{background:#dc2626}
+button.orange{background:#ea580c}
 .row{display:flex;gap:10px}.row>_{flex:1}
 .item{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eee}
 small{color:#666}
@@ -58,29 +58,29 @@ small{color:#666}
 <script>
 const SUPABASE_URL = "https://yhqkuctgllwhlvirvewp.supabase.co";
 const SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlocWt1Y3RnbGx3aGx2aXJ2ZXdwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0OTc1MzAsImV4cCI6MjExMjA3MzUzMH0.FGg9_1oyQ02-3gFSuVSRSM2oKtpVFUmdmJGdJNi4USE";
-const supabaseClient = http://window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
 async function signUp(){
 const email=document.getElementById('email').value;
 const password=document.getElementById('password').value;
-const {error}=await http://supabaseClient.auth.signUp({email,password});
+const {error}=await supabaseClient.auth.signUp({email,password});
 if(error) alert(error.message); else alert("Account created! Now tap Login");
 }
 async function signIn(){
 const email=document.getElementById('email').value;
 const password=document.getElementById('password').value;
-const {error}=await http://supabaseClient.auth.signInWithPassword({email,password});
+const {error}=await supabaseClient.auth.signInWithPassword({email,password});
 if(error) alert(error.message); else checkUser();
 }
 async function signOut(){
-await http://supabaseClient.auth.signOut();
-http://location.reload();
+await supabaseClient.auth.signOut();
+location.reload();
 }
 async function checkUser(){
-const {data:{user}}=await http://supabaseClient.auth.getUser();
+const {data:{user}}=await supabaseClient.auth.getUser();
 if(user){
-http://document.getElementById('auth').style.display='none';
-http://document.getElementById('app').style.display='block';
-http://document.getElementById('userEmail').innerText=user.email;
+document.getElementById('auth').style.display='none';
+document.getElementById('app').style.display='block';
+document.getElementById('userEmail').innerText=user.email;
 loadTx();
 }
 }
@@ -90,33 +90,33 @@ const amount=Number(document.getElementById('amount').value);
 const category=document.getElementById('category').value;
 const note=document.getElementById('note').value;
 if(!amount) return alert("Enter amount");
-const {data:{user}}=await http://supabaseClient.auth.getUser();
-const {error}=await http://supabaseClient.from('transactions').insert([{user_id:user.id,type,amount,category,note}]);
+const {data:{user}}=await supabaseClient.auth.getUser();
+const {error}=await supabaseClient.from('transactions').insert([{user_id:user.id,type,amount,category,note}]);
 if(error) alert(error.message);
-else { http://document.getElementById('amount').value=''; http://document.getElementById('note').value=''; loadTx(); }
+else { document.getElementById('amount').value=''; document.getElementById('note').value=''; loadTx(); }
 }
 async function loadTx(){
-const {data,error}=await http://supabaseClient.from('transactions').select('_').order('created_at',{ascending:false});
-if(error) return http://document.getElementById('list').innerText=error.message;
+const {data,error}=await supabaseClient.from('transactions').select('_').order('created_at',{ascending:false});
+if(error) return document.getElementById('list').innerText=error.message;
 let bal=0; let html='';
-http://data.forEach(t=>{
+data.forEach(t=>{
 if(t.type==='income') bal+=Number(t.amount); else bal-=Number(t.amount);
 html+=<div class="item"><div><b>${t.category}</b><br><small>${t.note||''}</small></div><b style="color:${t.type==='income'?'green':'red'}">${t.type==='income'?'+':'-'} ${Number(t.amount).toLocaleString()}</b></div>;
 });
-http://document.getElementById('balance').innerText='Balance: UGX '+bal.toLocaleString();
-http://document.getElementById('list').innerHTML=html||'No transactions yet';
+document.getElementById('balance').innerText='Balance: UGX '+bal.toLocaleString();
+document.getElementById('list').innerHTML=html||'No transactions yet';
 }
 async function importOldData(){
-const {data:{user}}=await http://supabaseClient.auth.getUser();
+const {data:{user}}=await supabaseClient.auth.getUser();
 if(!user) return alert("Login first");
 let found=[];
-for(let key of http://Object.keys(localStorage)){
+for(let key of Object.keys(localStorage)){
 try{
 let val=JSON.parse(localStorage.getItem(key));
-if(Array.isArray(val) && http://val.length>0 && val[0].amount!==undefined){
+if(Array.isArray(val) && val.length>0 && val[0].amount!==undefined){
 found=val; break;
 }
-if(val && http://Array.isArray(val.transactions)) { found=val.transactions; break; }
+if(val && Array.isArray(val.transactions)) { found=val.transactions; break; }
 }catch(e){}
 }
 if(found.length===0) return alert("No old data found in this browser. Did you open on the same computer where you saw old balance?");
@@ -128,7 +128,7 @@ amount:Number(t.amount)||0,
 category:t.category||'Other',
 note:t.note||t.description||''
 }));
-const {error}=await http://supabaseClient.from('transactions').insert(toSend);
+const {error}=await supabaseClient.from('transactions').insert(toSend);
 if(error) alert("Error: "+error.message);
 else { alert("Imported "+toSend.length+" transactions!"); loadTx(); }
 }
