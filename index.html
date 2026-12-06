@@ -96,7 +96,7 @@ if(error) alert(error.message);
 else { document.getElementById('amount').value=''; document.getElementById('note').value=''; loadTx(); }
 }
 async function loadTx(){
-const {data,error}=await supabaseClient.from('transactions').select('_').order('created_at',{ascending:false});
+const {data,error}=await supabaseClient.from('transactions').select('-').order('created_at',{ascending:false});
 if(error) return document.getElementById('list').innerText=error.message;
 let bal=0; let html='';
 data.forEach(t=>{
