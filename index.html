@@ -101,7 +101,7 @@ if(error) return document.getElementById('list').innerText=error.message;
 let bal=0; let html='';
 data.forEach(t=>{
 if(t.type==='income') bal+=Number(t.amount); else bal-=Number(t.amount);
-html += t.category + ' - ' + (t.note|| '') + ' : ' + t.amount + ' | ';
+html += t.category + ' - ' + t.note + ' : ' + t.amount + ' | ';
 document.getElementById('balance').innerText='Balance: UGX '+bal.toLocaleString();
 document.getElementById('list').innerHTML=html||'No transactions yet';
 }
