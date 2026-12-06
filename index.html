@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html>
 <head>
@@ -10,107 +11,126 @@ body{font-family:system-ui;background:#f6f7fb;margin:0;padding:16px}
 .card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
 input,select,button{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #ddd;font-size:16px;box-sizing:border-box}
 button{background:#111;color:#fff;border:0;font-weight:700;cursor:pointer}
-button.green{background:#16a34a}
-button.red{background:#dc2626}
-.row{display:flex;gap:10px}.row>*{flex:1}
+http://button.green{background:#16a34a}
+http://button.red{background:#dc2626}
+http://button.orange{background:#ea580c}
+.row{display:flex;gap:10px}.row>_{flex:1}
 .item{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eee}
 small{color:#666}
 #app{display:none}
 </style>
 </head>
 <body>
-
-<h2>💰 MoneyTracker UG</h2>
-
-<!-- LOGIN -->
+<h2>MoneyTracker UG</h2>
 <div id="auth" class="card">
-  <h3>Login / Signup</h3>
-  <input id="email" type="email" placeholder="Email e.g. you@gmail.com">
-  <input id="password" type="password" placeholder="Password">
-  <button onclick="signUp()">Create Account</button>
-  <button class="green" onclick="signIn()">Login</button>
-  <small>Your money is saved in Supabase cloud, not just on this phone.</small>
+<h3>Login / Signup</h3>
+<input id="email" type="email" placeholder="Email">
+<input id="password" type="password" placeholder="Password">
+<button onclick="signUp()">Create Account</button>
+<button class="green" onclick="signIn()">Login</button>
 </div>
-
-<!-- APP -->
 <div id="app">
-  <div class="card">
-    <h3 id="balance">Balance: UGX 0</h3>
-    <small id="userEmail"></small><br>
-    <small id="status">Connected to Supabase ✅</small>
-  </div>
-
-  <div class="card">
-    <h3>Add Transaction</h3>
-    <div class="row">
-      <select id="type"><option value="income">Income +</option><option value="expense">Expense -</option></select>
-      <input id="amount" type="number" placeholder="Amount UGX">
-    </div>
-    <select id="category">
-      <option>Business</option><option>Food</option><option>Transport</option><option>Airtime</option><option>Rent</option><option>Salary</option><option>Other</option>
-    </select>
-    <input id="note" placeholder="Note e.g. Sold tomatoes">
-    <button class="green" onclick="addTx()">Save to Supabase</button>
-  </div>
-
-  <div class="card">
-    <h3>History</h3>
-    <div id="list">Loading...</div>
-    <button class="red" onclick="signOut()">Logout</button>
-  </div>
+<div class="card">
+<h3 id="balance">Balance: UGX 0</h3>
+<small id="userEmail"></small>
 </div>
-
+<div class="card">
+<h3>Add Transaction</h3>
+<div class="row">
+<select id="type"><option value="income">Income +</option><option value="expense">Expense -</option></select>
+<input id="amount" type="number" placeholder="Amount UGX">
+</div>
+<select id="category"><option>Business</option><option>Food</option><option>Transport</option><option>Airtime</option><option>Rent</option><option>Salary</option><option>Other</option></select>
+<input id="note" placeholder="Note">
+<button class="green" onclick="addTx()">Save to Supabase</button>
+</div>
+<div class="card">
+<h3>Import</h3>
+<button class="orange" onclick="importOldData()">Import Old Data - Click Once</button>
+<small>Only click this ONCE on the computer where you saw your old balance.</small>
+</div>
+<div class="card">
+<h3>History</h3>
+<div id="list">Loading...</div>
+<button class="red" onclick="signOut()">Logout</button>
+</div>
+</div>
 <script>
 const SUPABASE_URL = "https://yhqkuctgllwhlvirvewp.supabase.co";
 const SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlocWt1Y3RnbGx3aGx2aXJ2ZXdwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0OTc1MzAsImV4cCI6MjExMjA3MzUzMH0.FGg9_1oyQ02-3gFSuVSRSM2oKtpVFUmdmJGdJNi4USE";
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
-
+const supabaseClient = http://window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
 async function signUp(){
-  const email=document.getElementById('email').value;
-  const password=document.getElementById('password').value;
-  const {error}=await supabaseClient.auth.signUp({email,password});
-  if(error) alert(error.message); else alert("Account created! Now tap Login");
+const email=document.getElementById('email').value;
+const password=document.getElementById('password').value;
+const {error}=await http://supabaseClient.auth.signUp({email,password});
+if(error) alert(error.message); else alert("Account created! Now tap Login");
 }
 async function signIn(){
-  const email=document.getElementById('email').value;
-  const password=document.getElementById('password').value;
-  const {error}=await supabaseClient.auth.signInWithPassword({email,password});
-  if(error) alert(error.message); else checkUser();
+const email=document.getElementById('email').value;
+const password=document.getElementById('password').value;
+const {error}=await http://supabaseClient.auth.signInWithPassword({email,password});
+if(error) alert(error.message); else checkUser();
 }
 async function signOut(){
-  await supabaseClient.auth.signOut();
-  location.reload();
+await http://supabaseClient.auth.signOut();
+http://location.reload();
 }
 async function checkUser(){
-  const {data:{user}}=await supabaseClient.auth.getUser();
-  if(user){
-    document.getElementById('auth').style.display='none';
-    document.getElementById('app').style.display='block';
-    document.getElementById('userEmail').innerText=user.email;
-    loadTx();
-  }
+const {data:{user}}=await http://supabaseClient.auth.getUser();
+if(user){
+http://document.getElementById('auth').style.display='none';
+http://document.getElementById('app').style.display='block';
+http://document.getElementById('userEmail').innerText=user.email;
+loadTx();
+}
 }
 async function addTx(){
-  const type=document.getElementById('type').value;
-  const amount=Number(document.getElementById('amount').value);
-  const category=document.getElementById('category').value;
-  const note=document.getElementById('note').value;
-  if(!amount) return alert("Enter amount");
-  const {data:{user}}=await supabaseClient.auth.getUser();
-  const {error}=await supabaseClient.from('transactions').insert([{user_id:user.id,type,amount,category,note}]);
-  if(error) alert(error.message);
-  else { document.getElementById('amount').value=''; document.getElementById('note').value=''; loadTx(); }
+const type=document.getElementById('type').value;
+const amount=Number(document.getElementById('amount').value);
+const category=document.getElementById('category').value;
+const note=document.getElementById('note').value;
+if(!amount) return alert("Enter amount");
+const {data:{user}}=await http://supabaseClient.auth.getUser();
+const {error}=await http://supabaseClient.from('transactions').insert([{user_id:user.id,type,amount,category,note}]);
+if(error) alert(error.message);
+else { http://document.getElementById('amount').value=''; http://document.getElementById('note').value=''; loadTx(); }
 }
 async function loadTx(){
-  const {data,error}=await supabaseClient.from('transactions').select('*').order('created_at',{ascending:false});
-  if(error) return document.getElementById('list').innerText=error.message;
-  let bal=0; let html='';
-  data.forEach(t=>{
-    if(t.type==='income') bal+=Number(t.amount); else bal-=Number(t.amount);
-    html+=<div class="item"><div><b>${t.category}</b><br><small>${t.note||''} • ${t.date||''}</small></div><b style="color:${t.type==='income'?'green':'red'}">${t.type==='income'?'+':'-'} ${Number(t.amount).toLocaleString()}</b></div>;
-  });
-  document.getElementById('balance').innerText='Balance: UGX '+bal.toLocaleString();
-  document.getElementById('list').innerHTML=html||'No transactions yet';
+const {data,error}=await http://supabaseClient.from('transactions').select('_').order('created_at',{ascending:false});
+if(error) return http://document.getElementById('list').innerText=error.message;
+let bal=0; let html='';
+http://data.forEach(t=>{
+if(t.type==='income') bal+=Number(t.amount); else bal-=Number(t.amount);
+html+=<div class="item"><div><b>${t.category}</b><br><small>${t.note||''}</small></div><b style="color:${t.type==='income'?'green':'red'}">${t.type==='income'?'+':'-'} ${Number(t.amount).toLocaleString()}</b></div>;
+});
+http://document.getElementById('balance').innerText='Balance: UGX '+bal.toLocaleString();
+http://document.getElementById('list').innerHTML=html||'No transactions yet';
+}
+async function importOldData(){
+const {data:{user}}=await http://supabaseClient.auth.getUser();
+if(!user) return alert("Login first");
+let found=[];
+for(let key of http://Object.keys(localStorage)){
+try{
+let val=JSON.parse(localStorage.getItem(key));
+if(Array.isArray(val) && http://val.length>0 && val[0].amount!==undefined){
+found=val; break;
+}
+if(val && http://Array.isArray(val.transactions)) { found=val.transactions; break; }
+}catch(e){}
+}
+if(found.length===0) return alert("No old data found in this browser. Did you open on the same computer where you saw old balance?");
+if(!confirm("Found "+found.length+" old transactions. Import them to Supabase?")) return;
+let toSend=found.map(t=>({
+user_id:user.id,
+type:t.type||'expense',
+amount:Number(t.amount)||0,
+category:t.category||'Other',
+note:t.note||t.description||''
+}));
+const {error}=await http://supabaseClient.from('transactions').insert(toSend);
+if(error) alert("Error: "+error.message);
+else { alert("Imported "+toSend.length+" transactions!"); loadTx(); }
 }
 checkUser();
 </script>
