@@ -1,255 +1,118 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MoneyTrack UG</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MoneyTracker UG</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box} body{font-family:Arial,sans-serif;background:#121212;margin:0;padding:12px;color:#e8e8e8}
-.top{background:#0f3d24;border-radius:14px;padding:16px;text-align:center;margin-bottom:12px;border:1px solid #1e5a37}
-.top h1{margin:0;font-size:26px;color:#fff;letter-spacing:.3px}
-.top p{margin:6px 0 0;color:#b8e6c8;font-size:13px;line-height:1.4}
-.card{background:#1e1e1e;border:1px solid #333;border-radius:14px;padding:14px;margin-bottom:12px}
-.row{display:flex;gap:8px;flex-wrap:wrap} .row>*{flex:1;min-width:120px}
-input,select,button{width:100%;padding:12px;border-radius:10px;border:1px solid #444;font-size:16px;margin-top:8px;background:#2a2a2a;color:#fff}
-input::placeholder{color:#999} select option{background:#2a2a2a}
-button{background:#00a651;color:#fff;border:none;font-weight:bold;cursor:pointer;font-size:16px;padding:14px}
-button.secondary{background:#333;color:#fff} button.danger{background:#c0392b} button.small{padding:9px;font-size:13px}
-label{font-size:13px;color:#bbb}
-.summary{display:flex;gap:8px;text-align:center} .summary div{flex:1;background:#2a2a2a;border-radius:12px;padding:12px;border:1px solid #333}
-.summary b{font-size:20px;display:block} .inc{color:#2ecc71} .exp{color:#ff6b6b} .bal{color:#ffd93d}
-.bar-row{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:13px}
-.bar-row span:first-child{width:110px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#ddd}
-.bar{flex:1;background:#333;height:20px;border-radius:10px;overflow:hidden} .bar i{display:block;height:100%;background:#ff9500}
-table{width:100%;border-collapse:collapse;font-size:13px} th,td{padding:9px;border-bottom:1px solid #333;text-align:left}
-.badge{padding:4px 9px;border-radius:20px;font-size:11px;color:#fff} .badge.Income{background:#00a651} .badge.Expense{background:#c0392b}
-#testerScreen,#lockScreen{position:fixed;inset:0;background:#0f3d24;display:flex;align-items:center;justify-content:center;z-index:99;padding:16px}
-#testerBox,#lockBox{background:#1e1e1e;border:1px solid #333;border-radius:16px;padding:22px;width:100%;max-width:360px;text-align:center;color:#fff}
-#testerBox h2,#lockBox h2{margin:0 0 6px} #testerBox p,#lockBox p{color:#bbb;font-size:13px}
-.hidden{display:none!important}
-.year-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.year-grid div{background:#2a2a2a;border:1px solid #333;border-radius:10px;padding:9px;font-size:12px;text-align:center}
-h3{margin:0 0 8px;color:#fff}
-.footer{text-align:center;color:#777;font-size:11px;padding:10px;line-height:1.5}
+body{font-family:system-ui;background:#f6f7fb;margin:0;padding:16px}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+input,select,button{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #ddd;font-size:16px;box-sizing:border-box}
+button{background:#111;color:#fff;border:0;font-weight:700;cursor:pointer}
+button.green{background:#16a34a}
+button.red{background:#dc2626}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.item{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eee}
+small{color:#666}
+#app{display:none}
 </style>
 </head>
 <body>
 
-<!-- LOCK 1 - TESTER CODE -->
-<div id="testerScreen">
-  <div id="testerBox">
-    <h2>🔐 MoneyTrack UG</h2>
-    <p><b>Private Testing Version</b><br>Enter Tester Access Code to continue.<br>Ask Joy for the code if you don't have it.</p>
-    <input type="text" id="testerInput" placeholder="Enter Tester Code" autocomplete="off">
-    <button onclick="checkTester()">Enter App</button>
-    <p style="font-size:11px;color:#888">© MoneyTrack UG - Joy Sanctus - Do Not Copy or Share</p>
-  </div>
+<h2>💰 MoneyTracker UG</h2>
+
+<!-- LOGIN -->
+<div id="auth" class="card">
+  <h3>Login / Signup</h3>
+  <input id="email" type="email" placeholder="Email e.g. you@gmail.com">
+  <input id="password" type="password" placeholder="Password">
+  <button onclick="signUp()">Create Account</button>
+  <button class="green" onclick="signIn()">Login</button>
+  <small>Your money is saved in Supabase cloud, not just on this phone.</small>
 </div>
 
-<!-- LOCK 2 - PERSONAL PIN -->
-<div id="lockScreen" class="hidden">
-  <div id="lockBox">
-    <h2>🔒 MoneyTrack UG</h2>
-    <p id="lockText">Create a 4-digit PIN to protect your money</p>
-    <input type="password" id="pinInput" placeholder="Enter 4-digit PIN" maxlength="4" inputmode="numeric">
-    <input type="password" id="pinConfirm" placeholder="Confirm PIN (first time only)" maxlength="4" inputmode="numeric" class="hidden">
-    <button onclick="handlePin()">Unlock / Create PIN</button>
-    <button class="secondary" onclick="forgotPin()" style="margin-top:8px">Forgot PIN? Reset (clears data)</button>
-    <p style="font-size:11px;color:#888">PIN is saved only on this phone/browser.</p>
-  </div>
-</div>
-
+<!-- APP -->
 <div id="app">
-<div class="top">
-  <h1>MoneyTrack UG</h1>
-  <p>Daily Income &amp; expenses. UGX. Individuals, Small businesses, SACCOs, Institutions.</p>
-</div>
-
-<div class="card summary">
-  <div><span>Income</span><b class="inc" id="totalInc">0</b></div>
-  <div><span>Expense</span><b class="exp" id="totalExp">0</b></div>
-  <div><span>Balance</span><b class="bal" id="totalBal">0</b></div>
-</div>
-
-<div class="card" style="border:2px solid #00a651">
-  <h3>➕ Add Transaction</h3>
-  <input id="desc" placeholder="What is it? e.g. Sold tomatoes / Lunch">
-  <div class="row">
-    <div><label>Type</label><select id="type" onchange="updateCats()"><option value="Income">Income 💰</option><option value="Expense">Expense 💸</option></select></div>
-    <div><label>Category</label><select id="cat"></select></div>
+  <div class="card">
+    <h3 id="balance">Balance: UGX 0</h3>
+    <small id="userEmail"></small><br>
+    <small id="status">Connected to Supabase ✅</small>
   </div>
-  <div class="row">
-    <div><label>Amount (UGX)</label><input type="number" id="amt" placeholder="e.g. 50000" inputmode="numeric"></div>
-    <div><label>Date</label><input type="date" id="date"></div>
+
+  <div class="card">
+    <h3>Add Transaction</h3>
+    <div class="row">
+      <select id="type"><option value="income">Income +</option><option value="expense">Expense -</option></select>
+      <input id="amount" type="number" placeholder="Amount UGX">
+    </div>
+    <select id="category">
+      <option>Business</option><option>Food</option><option>Transport</option><option>Airtime</option><option>Rent</option><option>Salary</option><option>Other</option>
+    </select>
+    <input id="note" placeholder="Note e.g. Sold tomatoes">
+    <button class="green" onclick="addTx()">Save to Supabase</button>
   </div>
-  <button onclick="addTx()">Add Transaction</button>
-</div>
 
-<div class="card">
-  <h3>Filter</h3>
-  <div class="row">
-    <div><label>Month</label><select id="filterMonth"></select></div>
-    <div><label>Year</label><select id="filterYear"></select></div>
+  <div class="card">
+    <h3>History</h3>
+    <div id="list">Loading...</div>
+    <button class="red" onclick="signOut()">Logout</button>
   </div>
-</div>
-
-<div class="card">
-  <h3>Where Did Money Go?</h3>
-  <div id="bars">No expenses yet</div>
-</div>
-
-<div class="card">
-  <h3>Yearly Summary - <span id="yearLabel">2026</span></h3>
-  <div class="year-grid" id="yearGrid"></div>
-</div>
-
-<div class="card">
-  <h3>Settings - Categories</h3>
-  <div class="row"><input id="newCat" placeholder="New category e.g. Transport"><select id="catType"><option>Income</option><option>Expense</option></select></div>
-  <button class="secondary" onclick="addCat()" style="margin-top:6px">Add Category</button>
-  <div id="catList" style="margin-top:8px;font-size:13px;color:#bbb"></div>
-</div>
-
-<div class="card">
-  <h3>Transactions</h3>
-  <table><thead><tr><th>Date</th><th>Desc</th><th>Cat</th><th>Type</th><th>Amount</th><th></th></tr></thead><tbody id="txList"></tbody></table>
-</div>
-
-<div class="card">
-  <h3>⚙️ Tools & Backup</h3>
-  <div class="row">
-    <button class="secondary" onclick="exportCSV()">Export Excel (CSV)</button>
-    <button class="secondary" onclick="downloadBackup()">⬇ Backup Data</button>
-  </div>
-  <div class="row">
-    <button class="secondary" onclick="document.getElementById('restoreFile').click()">⬆ Restore Backup</button>
-    <input type="file" id="restoreFile" accept=".json" class="hidden" onchange="restoreBackup(event)">
-    <button class="secondary" onclick="lockApp()">🔒 Lock App</button>
-  </div>
-  <div class="row">
-    <button class="secondary small" onclick="changePin()">Change PIN</button>
-    <button class="danger" onclick="clearAll()">Clear Data</button>
-  </div>
-  <p style="font-size:11px;color:#888;text-align:center;margin:10px 0 0">Backup weekly: Backup Data > Send file to WhatsApp / Drive</p>
-</div>
-
-<div class="footer">© 2026 MoneyTrack UG - Joy Sanctus<br>Private Testing - Do Not Copy, Share or Replicate<br>Daily Income & Expenses for Individuals, Small businesses, SACCOs, Institutions</div>
 </div>
 
 <script>
-// ===== CHANGE YOUR TESTER CODE HERE =====
-const TESTER_CODE = "JOEK@33";
-// To change code, just change JOEK@33 above to your new code, e.g. "JOY123" and Commit again.
-// ==========================================
+const SUPABASE_URL = "https://yhqkuctgllwhlvirvewp.supabase.co";
+const SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlocWt1Y3RnbGx3aGx2aXJ2ZXdwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0OTc1MzAsImV4cCI6MjExMjA3MzUzMH0.FGg9_1oyQ02-3gFSuVSRSM2oKtpVFUmdmJGdJNi4USE";
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
 
-let txs = JSON.parse(localStorage.getItem('mt_txs')||'[]');
-let cats = JSON.parse(localStorage.getItem('mt_cats')||'{"Income":["Sales","Salary","Other"],"Expense":["Food","Transport","Rent","Airtime","Other"]}');
-const months=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-const fmt=n=>Number(n).toLocaleString('en-UG');
-
-// TESTER CODE LOGIC
-function checkTester(){
-  let v=document.getElementById('testerInput').value.trim();
-  if(v===TESTER_CODE){
-    sessionStorage.setItem('mt_tester','yes');
-    document.getElementById('testerScreen').classList.add('hidden');
-    document.getElementById('lockScreen').classList.remove('hidden');
-  } else { alert('Wrong Tester Code. Ask Joy for the correct code.'); }
+async function signUp(){
+  const email=document.getElementById('email').value;
+  const password=document.getElementById('password').value;
+  const {error}=await supabaseClient.auth.signUp({email,password});
+  if(error) alert(error.message); else alert("Account created! Now tap Login");
 }
-// If tester already entered code in this session, skip tester screen
-if(sessionStorage.getItem('mt_tester')==='yes'){
-  document.getElementById('testerScreen').classList.add('hidden');
-  document.getElementById('lockScreen').classList.remove('hidden');
+async function signIn(){
+  const email=document.getElementById('email').value;
+  const password=document.getElementById('password').value;
+  const {error}=await supabaseClient.auth.signInWithPassword({email,password});
+  if(error) alert(error.message); else checkUser();
 }
-
-function save(){localStorage.setItem('mt_txs',JSON.stringify(txs));localStorage.setItem('mt_cats',JSON.stringify(cats));render();}
-function updateCats(){let t=document.getElementById('type').value;let s=document.getElementById('cat');s.innerHTML=cats[t].map(c=>`<option>${c}</option>`).join('');}
-function addTx(){
-  let d=document.getElementById('desc').value.trim(),a=parseFloat(document.getElementById('amt').value),dt=document.getElementById('date').value;
-  if(!d||!a||!dt) return alert('Fill description, amount and date');
-  txs.unshift({desc:d,type:document.getElementById('type').value,cat:document.getElementById('cat').value,amt:a,date:dt});
-  document.getElementById('desc').value='';document.getElementById('amt').value='';document.getElementById('desc').focus();save();
+async function signOut(){
+  await supabaseClient.auth.signOut();
+  location.reload();
 }
-function delTx(i){if(confirm('Delete this?')){txs.splice(i,1);save();}}
-function addCat(){let n=document.getElementById('newCat').value.trim(),t=document.getElementById('catType').value;if(!n)return;if(!cats[t].includes(n))cats[t].push(n);document.getElementById('newCat').value='';save();updateCats();}
-function clearAll(){if(confirm('Delete ALL transactions? Backup first!')){txs=[];save();}}
-function render(){
-  let fm=document.getElementById('filterMonth').value, fy=document.getElementById('filterYear').value;
-  let filtered=txs.filter(t=>{let [y,m]=t.date.split('-');return (!fm||m==fm)&&(!fy||y==fy);});
-  let inc=filtered.filter(t=>t.type=='Income').reduce((s,t)=>s+t.amt,0);
-  let exp=filtered.filter(t=>t.type=='Expense').reduce((s,t)=>s+t.amt,0);
-  document.getElementById('totalInc').textContent=fmt(inc);
-  document.getElementById('totalExp').textContent=fmt(exp);
-  document.getElementById('totalBal').textContent=fmt(inc-exp);
-  document.getElementById('yearLabel').textContent=fy||'2026';
-  let byCat={};filtered.filter(t=>t.type=='Expense').forEach(t=>byCat[t.cat]=(byCat[t.cat]||0)+t.amt);
-  let max=Math.max(...Object.values(byCat),1);
-  document.getElementById('bars').innerHTML=Object.keys(byCat).length?Object.entries(byCat).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="bar-row"><span>${k}</span><div class="bar"><i style="width:${v/max*100}%"></i></div><b>${fmt(v)}</b></div>`).join(''):'No expenses yet';
-  let y=parseInt(fy||new Date().getFullYear());
-  document.getElementById('yearGrid').innerHTML=months.map((mn,i)=>{let mm=String(i+1).padStart(2,'0');let ti=txs.filter(t=>t.date.startsWith(y+'-'+mm)&&t.type=='Income').reduce((s,t)=>s+t.amt,0);let te=txs.filter(t=>t.date.startsWith(y+'-'+mm)&&t.type=='Expense').reduce((s,t)=>s+t.amt,0);return `<div><b>${mn}</b><br><span class="inc">+${fmt(ti)}</span><br><span class="exp">-${fmt(te)}</span></div>`}).join('');
-  document.getElementById('txList').innerHTML = filtered.map(t => {
-  let idx = txs.indexOf(t);
-  return `<tr>
-    <td>${t.date}</td>
-    <td>${t.desc}</td>
-    <td>${t.cat}</td>
-    <td><span class="badge ${t.type}">${t.type}</span></td>
-    <td>${fmt(t.amt)}</td>
-    <td>
-      <button class="small" style="background:#00a651;margin-right:4px" onclick="editTx(${idx})">Edit</button>
-      <button class="danger small" onclick="delTx(${idx})">Delete</button>
-    </td>
-  </tr>`;
-}).join('') || '<tr><td colspan=6>No transactions</td></tr>';
-
-  document.getElementById('catList').innerHTML='Income: '+cats.Income.join(', ')+'<br>Expense: '+cats.Expense.join(', ');
-}
-function exportCSV(){
-  let rows=[['Date','Description','Category','Type','Amount']];txs.forEach(t=>rows.push([t.date,t.desc,t.cat,t.type,t.amt]));
-  let csv=rows.map(r=>r.join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='moneytrack.csv';a.click();
-}
-function downloadBackup(){
-  let data={txs,cats,exported:new Date().toISOString()};
-  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='moneytrack-backup.json';a.click();alert('Backup downloaded! Save it in WhatsApp / Drive.');
-}
-function restoreBackup(e){
-  let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(d.txs){txs=d.txs;cats=d.cats||cats;save();alert('Restored '+txs.length+' transactions!');}else alert('Invalid backup file');}catch{alert('Invalid backup file');}};r.readAsText(f);
-}
-function handlePin(){
-  let pin=document.getElementById('pinInput').value, conf=document.getElementById('pinConfirm').value;
-  let saved=localStorage.getItem('mt_pin');
-  if(!saved){
-    if(pin.length!==4) return alert('PIN must be 4 digits');
-    if(pin!==conf) return alert('PINs do not match');
-    localStorage.setItem('mt_pin',pin);unlock();alert('PIN created! Remember it.');
-  } else {
-    if(pin===saved) unlock(); else alert('Wrong PIN');
+async function checkUser(){
+  const {data:{user}}=await supabaseClient.auth.getUser();
+  if(user){
+    document.getElementById('auth').style.display='none';
+    document.getElementById('app').style.display='block';
+    document.getElementById('userEmail').innerText=user.email;
+    loadTx();
   }
 }
-function unlock(){document.getElementById('lockScreen').classList.add('hidden');}
-function lockApp(){document.getElementById('lockScreen').classList.remove('hidden');document.getElementById('pinInput').value='';document.getElementById('lockText').textContent='Enter your PIN to unlock';document.getElementById('pinConfirm').classList.add('hidden');}
-function changePin(){let np=prompt('Enter new 4-digit PIN');if(np&&np.length===4){localStorage.setItem('mt_pin',np);alert('PIN changed');}else alert('PIN must be 4 digits');}
-function forgotPin(){if(confirm('Forgot PIN will CLEAR all data. Continue?')){localStorage.removeItem('mt_pin');localStorage.removeItem('mt_txs');txs=[];location.reload();}}
-let fm=document.getElementById('filterMonth');fm.innerHTML='<option value="">All Months</option>'+months.map((m,i)=>`<option value="${String(i+1).padStart(2,'0')}">${m}</option>`).join('');
-let fy=document.getElementById('filterYear');fy.innerHTML=[2025,2026,2027].map(y=>`<option ${y==2026?'selected':''}>${y}</option>`).join('');
-fm.value=String(new Date().getMonth()+1).padStart(2,'0');
-fm.onchange=fy.onchange=render;
-document.getElementById('date').value=new Date().toISOString().slice(0,10);
-if(!localStorage.getItem('mt_pin')){document.getElementById('pinConfirm').classList.remove('hidden');}else{document.getElementById('lockText').textContent='Enter your PIN to unlock';}
-updateCats();render();
-  function editTx(i) {
-  let tx = txs[i];
-  let newDesc = prompt('Enter new description:', tx.desc);
-  if (newDesc === null) return; // User cancelled
-  let newAmt = parseFloat(prompt('Enter new amount:', tx.amt));
-  if (isNaN(newAmt)) {
-    alert('Invalid amount');
-    return;
-  }
-  tx.desc = newDesc;
-  tx.amt = newAmt;
-  save();
+async function addTx(){
+  const type=document.getElementById('type').value;
+  const amount=Number(document.getElementById('amount').value);
+  const category=document.getElementById('category').value;
+  const note=document.getElementById('note').value;
+  if(!amount) return alert("Enter amount");
+  const {data:{user}}=await supabaseClient.auth.getUser();
+  const {error}=await supabaseClient.from('transactions').insert([{user_id:user.id,type,amount,category,note}]);
+  if(error) alert(error.message);
+  else { document.getElementById('amount').value=''; document.getElementById('note').value=''; loadTx(); }
 }
+async function loadTx(){
+  const {data,error}=await supabaseClient.from('transactions').select('*').order('created_at',{ascending:false});
+  if(error) return document.getElementById('list').innerText=error.message;
+  let bal=0; let html='';
+  data.forEach(t=>{
+    if(t.type==='income') bal+=Number(t.amount); else bal-=Number(t.amount);
+    html+=<div class="item"><div><b>${t.category}</b><br><small>${t.note||''} • ${t.date||''}</small></div><b style="color:${t.type==='income'?'green':'red'}">${t.type==='income'?'+':'-'} ${Number(t.amount).toLocaleString()}</b></div>;
+  });
+  document.getElementById('balance').innerText='Balance: UGX '+bal.toLocaleString();
+  document.getElementById('list').innerHTML=html||'No transactions yet';
+}
+checkUser();
 </script>
 </body>
 </html>
