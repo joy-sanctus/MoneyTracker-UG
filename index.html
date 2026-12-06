@@ -104,6 +104,7 @@ if(t.type==='income') bal+=Number(t.amount); else bal-=Number(t.amount);
 html += t.category + ' - ' + t.note + ' : ' + t.amount + ' | ';
 document.getElementById('balance').innerText='Balance: UGX '+bal.toLocaleString();
 document.getElementById('list').innerHTML=html||'No transactions yet';
+});
 }
 async function importOldData(){
 const {data:{user}}=await supabaseClient.auth.getUser();
