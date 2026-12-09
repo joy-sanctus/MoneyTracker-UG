@@ -50,6 +50,14 @@ small{color:#666}
 <small>Only click this ONCE on the computer where you saw your old balance.</small>
 </div>
 <div class="card">
+  <h3>Filter</h3>
+<select id="monthFilter" onchange="loadTx()" style="width:100%;padding:10px;">
+<option value="all">All Months</option>
+<option value="current">This Month - Dec 2026</option>
+</select>
+<h3>Where Did Money Go? (Expenses by Category)</h3>
+<div id="chart" style="background:#fff;padding:10px;border-radius:8px;">Loading chart...</div>
+<h3>History</h3>
 <h3>History</h3>
 <div id="list">Loading...</div>
 <button class="red" onclick="signOut()">Logout</button>
@@ -105,7 +113,13 @@ data.forEach(t=>{
 if(t.type==='income') bal+=Number(t.amount); else bal-=Number(t.amount);
 html+='<div style="padding:8px;border-bottom:1px solid #ddd;">'+new Date(t.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+' | '+(t.type==='income'?'🟢 INCOME':'🔴 EXPENSE')+' | '+(t.category||'Other')+' | UGX '+Number(t.amount).toLocaleString()+' | '+(t.note||'')+' <button style="width:auto;padding:4px 10px;margin-left:5px;display:inline-block;" onclick="editTx(\''+t.id+'\')">Edit</button> <button style="width:auto;padding:4px 10px;margin-left:5px;display:inline-block;" onclick="deleteTx(\''+t.id+'\')">Delete</button></div>';
 document.getElementById('balance').innerText='Balance: UGX '+bal.toLocaleString();
-document.getElementById('list').innerHTML=html||'No transactions yet';
+// --- Chart + Filter ---
+let mf=document.getElementById('monthFilter')?.value||'all';
+let totals={};
+data.forEach(t=>{ if(t.type!=='expense') return; if(mf==='current'){ let d=new Date(t.created_at); let n=new Date(); if(d.getMonth()!==n.getMonth()||d.getFullYear()!==n.getFullYear()) return; } totals[t.category||'Other']=(totals[t.category||'Other']||0)+Number(t.amount); });
+let max=Math.max(...Object.values(totals),1);
+let ch=''; for(let c in totals){ let pct=Math.round(totals[c]/max*100); ch+='<div style="margin:6px 0;">'+c+' - UGX '+totals[c].toLocaleString()+'<div style="background:#eee;height:18px;border-radius:9px;"><div style="width:'+pct+'%;background:#e53935;height:18px;border-radius:9px;"></div></div></div>'; }
+document.getElementById('chart').innerHTML=ch||'No expenses yet';
 });
 }
 async function deleteTx(id){ if(!confirm('Delete this transaction?')) return; await supabaseClient.from('transactions').delete().eq('id',id); loadTx(); }
