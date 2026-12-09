@@ -103,11 +103,13 @@ if(error) return document.getElementById('list').innerText=error.message;
 let bal=0; let html='';
 data.forEach(t=>{
 if(t.type==='income') bal+=Number(t.amount); else bal-=Number(t.amount);
-html+='<div style="padding:6px;border-bottom:1px solid #ddd;">'+(t.type==='income'?'🟢 INCOME':'🔴 EXPENSE')+' | '+(t.category||'Other')+' | UGX '+Number(t.amount).toLocaleString()+' | '+(t.note||'')+'</div>';
+html+='<div style="padding:8px;border-bottom:1px solid #ddd;">'+new Date(t.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+' | '+(t.type==='income'?'🟢 INCOME':'🔴 EXPENSE')+' | '+(t.category||'Other')+' | UGX '+Number(t.amount).toLocaleString()+' | '+(t.note||'')+' <button onclick="editTx(\''+t.id+'\')">Edit</button> <button onclick="deleteTx(\''+t.id+'\')">Delete</button></div>';
 document.getElementById('balance').innerText='Balance: UGX '+bal.toLocaleString();
 document.getElementById('list').innerHTML=html||'No transactions yet';
 });
 }
+async function deleteTx(id){ if(!confirm('Delete this transaction?')) return; await supabaseClient.from('transactions').delete().eq('id',id); loadTx(); }
+async function editTx(id){ let a=prompt('Enter new amount:'); if(!a) return; await supabaseClient.from('transactions').update({amount:Number(a)}).eq('id',id); loadTx(); }
 async function importOldData(){
 const {data:{user}}=await supabaseClient.auth.getUser();
 if(!user) return alert("Login first");
