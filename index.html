@@ -103,7 +103,7 @@ if(error) return document.getElementById('list').innerText=error.message;
 let bal=0; let html='';
 data.forEach(t=>{
 if(t.type==='income') bal+=Number(t.amount); else bal-=Number(t.amount);
-html+='<div style="padding:8px;border-bottom:1px solid #ddd;">'+new Date(t.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+' | '+(t.type==='income'?'🟢 INCOME':'🔴 EXPENSE')+' | '+(t.category||'Other')+' | UGX '+Number(t.amount).toLocaleString()+' | '+(t.note||'')+' <button onclick="editTx(\''+t.id+'\')">Edit</button> <button onclick="deleteTx(\''+t.id+'\')">Delete</button></div>';
+html+='<div style="padding:8px;border-bottom:1px solid #ddd;">'+new Date(t.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+' | '+(t.type==='income'?'🟢 INCOME':'🔴 EXPENSE')+' | '+(t.category||'Other')+' | UGX '+Number(t.amount).toLocaleString()+' | '+(t.note||'')+' <button style="width:auto;padding:4px 10px;margin-left:5px;display:inline-block;" onclick="editTx(\''+t.id+'\')">Edit</button> <button style="width:auto;padding:4px 10px;margin-left:5px;display:inline-block;" onclick="deleteTx(\''+t.id+'\')">Delete</button></div>';
 document.getElementById('balance').innerText='Balance: UGX '+bal.toLocaleString();
 document.getElementById('list').innerHTML=html||'No transactions yet';
 });
