@@ -83,13 +83,7 @@ async function signOut(){
 await supabaseClient.auth.signOut();
 location.reload();
 }
-async function checkUser(){
-const {data:{user}}=await supabaseClient.auth.getUser();
-if(user){
-document.getElementById('auth').style.display='none';
-document.getElementById('app').style.display='block';
-document.getElementById('userEmail').innerText=user.email;
-loadTx();
+async function checkUser(){ loadTx(); }
 }
 }
 async function addTx(){
