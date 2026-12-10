@@ -98,8 +98,7 @@ const amount=Number(document.getElementById('amount').value);
 const category=document.getElementById('category').value;
 const note=document.getElementById('note').value;
 if(!amount) return alert("Enter amount");
-const {data:{user}}=await supabaseClient.auth.getUser();
-const {error}=await supabaseClient.from('transactions').insert([{user_id:user.id,type,amount,category,note}]);
+const {data,error}=await supabaseClient.from('transactions').select('*').order('created_at',{ascending:false});
 if(error) alert(error.message);
 else { document.getElementById('amount').value=''; document.getElementById('note').value=''; loadTx(); }
 }
