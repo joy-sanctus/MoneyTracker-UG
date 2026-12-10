@@ -84,8 +84,6 @@ await supabaseClient.auth.signOut();
 location.reload();
 }
 async function checkUser(){ loadTx(); }
-}
-}
 async function addTx(){
 const type=document.getElementById('type').value;
 const amount=Number(document.getElementById('amount').value);
