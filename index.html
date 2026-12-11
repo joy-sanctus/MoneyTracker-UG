@@ -1,159 +1,253 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Money App</title>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <style>
-    /* Your CSS styles here */
-    *{box-sizing:border-box}
-    body{font-family:Arial,sans-serif;margin:0;min-height:100vh;background:linear-gradient(135deg,#667eea,#764ba2,#f093fb);padding:16px}
-    .card{background:#fff;border-radius:14px;padding:16px;max-width:560px;margin:0 auto 14px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
-    h2,h3{margin:8px 0}
-    input,select,button{width:100%;padding:11px;margin:6px 0;border-radius:8px;border:1px solid #ddd}
-    button{background:#111;color:#fff;border:0;cursor:pointer;font-weight:bold}
-    button.small{width:auto;padding:6px 10px;font-size:12px;margin:0 2px}
-    button.edit{background:#2563eb}
-    button.del{background:#dc2626}
-    button.addCat{background:#059669}
-    .row{display:flex;gap:8px}
-    .row>*{flex:1}
-    table{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
-    td,th{border-bottom:1px solid #eee;padding:8px;text-align:left}
-    #msg,#msg2{color:red;min-height:18px}
-    .flex{display:flex;gap:8px;align-items:center}
-    .badge{background:#eef2ff;padding:6px 10px;border-radius:20px;font-size:13px}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Money App</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;margin:0;min-height:100vh;background:linear-gradient(135deg,#667eea,#764ba2,#f093fb);padding:16px}
+.card{background:#fff;border-radius:14px;padding:16px;max-width:560px;margin:0 auto 14px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+h2,h3{margin:8px 0}
+input,select,button{width:100%;padding:11px;margin:6px 0;border-radius:8px;border:1px solid #ddd}
+button{background:#111;color:#fff;border:0;cursor:pointer;font-weight:bold}
+button.small{width:auto;padding:6px 10px;font-size:12px;margin:0 2px}
+button.edit{background:#2563eb}
+button.del{background:#dc2626}
+button.addCat{background:#059669}
+button.secondary{background:#475569}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
+td,th{border-bottom:1px solid #eee;padding:8px;text-align:left}
+#msg,#msg2{color:red;min-height:18px}
+.flex{display:flex;gap:8px;align-items:center}
+.badge{background:#eef2ff;padding:6px 10px;border-radius:20px;font-size:13px}
+.income-text{color:#16a34a;font-weight:bold}
+.expense-text{color:#dc2626;font-weight:bold}
+</style>
 </head>
 <body>
 
-  <!-- Auth Box -->
-  <div class="card" id="authBox">
-    <h2>💰 Money App</h2>
-    <input id="email" type="email" placeholder="Email">
-    <input id="password" type="password" placeholder="Password">
-    <button id="loginBtn">Login</button>
-    <button id="signupBtn">Sign Up</button>
-    <div id="msg"></div>
-  </div>
+<div class="card" id="authBox">
+<h2>💰 Money App</h2>
+<input id="email" type="email" placeholder="Email">
+<input id="password" type="password" placeholder="Password">
+<button id="loginBtn">Login</button>
+<button id="signupBtn">Sign Up</button>
+<div id="msg"></div>
+</div>
 
-  <!-- App Box -->
-  <div id="appBox" style="display:none;max-width:560px;margin:0 auto">
-    <!-- User Info -->
-    <div class="card">
-      <div class="flex"><b id="userEmail"></b><button id="logoutBtn" class="small" style="margin-left:auto">Logout</button></div>
-      <h3>Balance: <span id="balance">0</span></h3>
-      <div class="flex"><span class="badge">Income: <b id="totalIncome">0</b></span><span class="badge">Expense: <b id="totalExpense">0</b></span></div>
-      <div class="row">
-        <select id="monthFilter"><option value="">All Months</option></select>
-        <select id="typeFilter"><option value="">All Types</option><option value="income">Income</option><option value="expense">Expense</option></select>
-      </div>
-      <button id="clearFilterBtn">Clear Filter</button>
-    </div>
+<div id="appBox" style="display:none;max-width:560px;margin:0 auto">
+<div class="card">
+<div class="flex"><b id="userEmail"></b><button id="logoutBtn" class="small" style="margin-left:auto">Logout</button></div>
+<h3>Balance: <span id="balance">0</span></h3>
+<div class="flex"><span class="badge">Income: <b id="totalIncome" class="income-text">0</b></span><span class="badge">Expense: <b id="totalExpense" class="expense-text">0</b></span></div>
+<div class="row">
+<select id="monthFilter"><option value="">All Months</option></select>
+<select id="typeFilter"><option value="">All Types</option><option value="income">Income</option><option value="expense">Expense</option></select>
+</div>
+<button id="clearFilterBtn">Clear Filter</button>
+</div>
 
-    <!-- Chart -->
-    <div class="card">
-      <h3>📊 Monthly Chart</h3>
-      <canvas id="chart" height="180"></canvas>
-    </div>
+<div class="card">
+<h3>📊 Income vs Expense</h3>
+<canvas id="chart" height="90"></canvas>
+</div>
 
-    <!-- Add Transaction -->
-    <div class="card">
-      <h3>Add Transaction</h3>
-      <select id="type"><option value="income">Income</option><option value="expense">Expense</option></select>
-      <input id="amount" type="number" placeholder="Amount">
-      <select id="category"></select>
-      <input id="note" placeholder="Note">
-      <input id="dateInput" type="date">
-      <button id="addBtn">Add Transaction</button>
-      <div id="msg2"></div>
-    </div>
+<div class="card">
+<h3>Add Transaction</h3>
+<select id="type"><option value="income">Income</option><option value="expense">Expense</option></select>
+<input id="amount" type="number" placeholder="Amount">
+<select id="category"></select>
+<input id="note" placeholder="Note">
+<input id="dateInput" type="date">
+<button id="addBtn">Add Transaction</button>
+<div id="msg2"></div>
+</div>
 
-    <!-- Add Category -->
-    <div class="card">
-      <h3>➕ Add Category</h3>
-      <div class="row">
-        <select id="catType"><option value="income">Income</option><option value="expense">Expense</option></select>
-        <input id="newCat" placeholder="New category e.g. Salary / Rent">
-      </div>
-      <button id="addCatBtn" class="addCat">Add Category</button>
-      <p style="font-size:13px;color:#666">Income categories: <span id="incomeCats"></span><br>Expense categories: <span id="expenseCats"></span></p>
-    </div>
+<div class="card">
+<h3>➕ Add Category</h3>
+<div class="row">
+<select id="catType"><option value="income">Income</option><option value="expense">Expense</option></select>
+<input id="newCat" placeholder="New category e.g. Salary / Rent">
+</div>
+<button id="addCatBtn" class="addCat">Add Category</button>
+<p style="font-size:13px;color:#666">Income categories: <span id="incomeCats"></span><br>Expense categories: <span id="expenseCats"></span></p>
+</div>
 
-    <!-- Transaction History -->
-    <div class="card">
-      <h3>History</h3>
-      <table><thead><tr><th>Date</th><th>Type</th><th>Category</th><th>Amount</th><th></th></tr></thead><tbody id="list"><tr><td colspan="5">Loading...</td></tr></tbody></table>
-    </div>
-  </div>
+<div class="card">
+<h3>History</h3>
+<table><thead><tr><th>Date</th><th>Type</th><th>Category</th><th>Amount</th><th></th></tr></thead><tbody id="list"><tr><td colspan="5">Loading...</td></tr></tbody></table>
+</div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script>
-    // Your JavaScript code here
-    const SUPABASE_URL = 'https://yhqkuctgllwhlvirvewp.supabase.co';
-    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlocWt1Y3RnbGx3aGx2aXJ2ZXdwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0OTc1MzAsImV4cCI6MjExMjA3MzUzMH0.FGg9_1oyQ02-3gFSuVSRSM2oKtpVFUmdmJGdJNi4USE';
-    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-    const $ = id => document.getElementById(id);
-    let allTx = [];
-    let myChart = null;
-    let editingId = null;
+<div class="card">
+<h3>Backup & Export</h3>
+<button id="backupBtn" class="secondary">Backup Data</button>
+<button id="exportExcelBtn" class="secondary">Export to Excel</button>
+</div>
+</div>
 
-    let cats = JSON.parse(localStorage.getItem('myCats') || '{"income":["Salary","Business","Other"],"expense":["Food","Rent","Transport","Other"]}');
-    function saveCats(){ localStorage.setItem('myCats', JSON.stringify(cats)); renderCats(); }
-    function renderCats(){
-      $('incomeCats').innerText = cats.income.join(', ');
-      $('expenseCats').innerText = cats.expense.join(', ');
-      const t = $('type').value;
-      $('category').innerHTML = cats[t].map(c=>'<option>'+c+'</option>').join('');
-    }
-    $('type').onchange = renderCats;
-    $('catType').onchange = ()=>{};
-    $('addCatBtn').onclick = ()=>{
-      const t = $('catType').value;
-      const v = $('newCat').value.trim();
-      if(!v) return;
-      if(!cats[t].includes(v)) cats[t].push(v);
-      $('newCat').value='';
-      saveCats(); renderCats();
-    };
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+console.log('App loaded');
+const SUPABASE_URL = 'https://yhqkuctgllwhlvirvewp.supabase.co';
+const SUPABASE_KEY = 'YOUR_ANON_KEY';
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = id => document.getElementById(id);
+let allTx = [];
+let myChart = null;
+let editingId = null;
 
-    function showMsg(t){ $('msg').innerText=t; $('msg2').innerText=t; }
-    async function getUserId(){ const {data}=await supabaseClient.auth.getUser(); return data?.user?.id||null; }
+let cats = JSON.parse(localStorage.getItem('myCats') || '{"income":["Salary","Business","Other"],"expense":["Food","Rent","Transport","Other"]}');
+function saveCats(){ localStorage.setItem('myCats', JSON.stringify(cats)); renderCats(); }
+function renderCats(){
+  $('incomeCats').innerText = cats.income.join(', ');
+  $('expenseCats').innerText = cats.expense.join(', ');
+  const t = $('type').value;
+  $('category').innerHTML = cats[t].map(c=>'<option>'+c+'</option>').join('');
+}
+$('type').onchange = renderCats;
+$('addCatBtn').onclick = ()=>{
+  const t = $('catType').value;
+  const v = $('newCat').value.trim();
+  if(!v) return;
+  if(!cats[t].includes(v)) cats[t].push(v);
+  $('newCat').value='';
+  saveCats();
+};
 
-    function buildMonthFilter(){
-      const months = [...new Set(allTx.map(tx=>(tx.date||'').slice(0,7)))].sort().reverse();
-      const cur = $('monthFilter').value;
-      $('monthFilter').innerHTML = '<option value="">All Months</option>' + months.map(m=>'<option>'+m+'</option>').join('');
-      if(months.includes(cur)) $('monthFilter').value = cur;
-    }
+function showMsg(t){ $('msg').innerText=t; $('msg2').innerText=t; }
+async function getUserId(){ const {data}=await supabaseClient.auth.getUser(); return data?.user?.id||null; }
 
-    function getFiltered(){
-      const m = $('monthFilter').value;
-      const ty = $('typeFilter').value;
-      return allTx.filter(tx => (!m || (tx.date||'').startsWith(m)) && (!ty || tx.type===ty));
-    }
+function buildMonthFilter(){
+  const months = [...new Set(allTx.map(tx=>(tx.date||'').slice(0,7)))].sort().reverse();
+  const cur = $('monthFilter').value;
+  $('monthFilter').innerHTML = '<option value="">All Months</option>' + months.map(m=>'<option>'+m+'</option>').join('');
+  if(months.includes(cur)) $('monthFilter').value = cur;
+}
+function getFiltered(){
+  const m = $('monthFilter').value;
+  const ty = $('typeFilter').value;
+  return allTx.filter(tx => (!m || (tx.date||'').startsWith(m)) && (!ty || tx.type===ty));
+}
 
-    function drawChart(){
-      const filtered = getFiltered();
-      const byMonth = {};
-      filtered.forEach(tx=>{
-        const m = (tx.date||'').slice(0,7);
-        if(!byMonth[m]) byMonth[m]={income:0,expense:0};
-        byMonth[m][tx.type] += Number(tx.amount)||0;
-      });
-      const labels = Object.keys(byMonth).sort();
-      const inc = labels.map(l=>byMonth[l].income);
-      const exp = labels.map(l=>byMonth[l].expense);
-      if(myChart) myChart.destroy();
-      myChart = new Chart($('chart'), {type:'bar', data:{labels, datasets:[{label:'Income',data:inc,backgroundColor:'rgba(75, 192, 192, 0.2)'},{label:'Expense',data:exp,backgroundColor:'rgba(255, 99, 132, 0.2)'}]}, options:{responsive:true, scales:{y:{beginAtZero:true}}}});
-    }
+function drawChart(){
+  const filtered = getFiltered();
+  let incTotal = 0, expTotal = 0;
+  filtered.forEach(tx=>{ if(tx.type==='income') incTotal += Number(tx.amount)||0; else expTotal += Number(tx.amount)||0; });
+  if(myChart) myChart.destroy();
+  myChart = new Chart($('chart'), {
+    type:'bar',
+    data:{ labels:['Income','Expense'], datasets:[{ data:[incTotal, expTotal], backgroundColor:['#16a34a','#dc2626'], borderRadius:8, barThickness:18 }]},
+    options:{ indexAxis:'y', responsive:true, plugins:{ legend:{display:false}, tooltip:{enabled:true} }, scales:{ x:{display:false}, y:{display:false} } }
+  });
+}
 
-    function renderList(){
-      const data = getFiltered();
-      let bal=0, inc=0, exp=0;
-      allTx.forEach(tx=>{ const a=Number(tx.amount)||0; if(tx.type==='income'){inc+=a; bal+=a;} else {exp+=a; bal-=a;} });
-      $('balance').innerText = bal;
-      $('totalIncome').innerText = inc;
-      $('totalExpense').innerText = exp;
-      if(!data.length){ $('list').innerHTML='<tr><td colspan="5">No transactions</td></tr>'; draw
+function renderList(){
+  const data = getFiltered();
+  let bal=0, inc=0, exp=0;
+  allTx.forEach(tx=>{ const a=Number(tx.amount)||0; if(tx.type==='income'){inc+=a; bal+=a;} else {exp+=a; bal-=a;} });
+  $('balance').innerText = bal;
+  $('totalIncome').innerText = inc;
+  $('totalExpense').innerText = exp;
+  if(!data.length){ $('list').innerHTML='<tr><td colspan="5">No transactions</td></tr>'; drawChart(); return; }
+  $('list').innerHTML = data.map(tx=>{
+    const cls = tx.type==='income' ? 'income-text' : 'expense-text';
+    return '<tr><td>'+(tx.date||'')+'</td><td class="'+cls+'">'+tx.type+'</td><td>'+(tx.category||'')+' '+(tx.note||'')+'</td><td class="'+cls+'">'+tx.amount+'</td><td><button class="small edit" onclick="startEdit(\''+tx.id+'\')">Edit</button><button class="small del" onclick="delTx(\''+tx.id+'\')">Delete</button></td></tr>';
+  }).join('');
+  drawChart();
+}
+
+async function loadTx(){
+  $('list').innerHTML='<tr><td colspan="5">Loading...</td></tr>';
+  const userId = await getUserId();
+  if(!userId) return;
+  const {data,error} = await supabaseClient.from('transactions').select('*').eq('user_id',userId).order('date',{ascending:false});
+  if(error){ $('list').innerHTML='<tr><td colspan="5">Error: '+error.message+'</td></tr>'; return; }
+  allTx = data||[];
+  buildMonthFilter();
+  renderList();
+}
+
+window.startEdit = async (id)=>{
+  const tx = allTx.find(x=>String(x.id)===String(id));
+  if(!tx) return;
+  editingId = id;
+  $('type').value = tx.type; renderCats();
+  $('category').value = tx.category || '';
+  $('amount').value = tx.amount;
+  $('note').value = tx.note || '';
+  $('dateInput').value = tx.date || '';
+  $('addBtn').innerText = 'Save Edit';
+  window.scrollTo({top:0,behavior:'smooth'});
+};
+window.delTx = async (id)=>{
+  if(!confirm('Delete this transaction?')) return;
+  const {error} = await supabaseClient.from('transactions').delete().eq('id',id);
+  if(error) showMsg(error.message); else await loadTx();
+};
+
+$('monthFilter').onchange = renderList;
+$('typeFilter').onchange = renderList;
+$('clearFilterBtn').onclick = ()=>{ $('monthFilter').value=''; $('typeFilter').value=''; renderList(); };
+
+async function checkUser(){
+  const {data} = await supabaseClient.auth.getSession();
+  if(data.session){ $('userEmail').innerText=data.session.user.email; $('authBox').style.display='none'; $('appBox').style.display='block'; await loadTx(); }
+  else { $('authBox').style.display='block'; $('appBox').style.display='none'; }
+}
+$('loginBtn').onclick = async ()=>{
+  console.log('Login clicked');
+  const {error}=await supabaseClient.auth.signInWithPassword({email:$('email').value,password:$('password').value});
+  if(error) showMsg(error.message); else await checkUser();
+};
+$('signupBtn').onclick = async ()=>{
+  console.log('Signup clicked');
+  const {error}=await supabaseClient.auth.signUp({email:$('email').value,password:$('password').value});
+  if(error) showMsg(error.message); else showMsg('Check email to confirm, then Login.');
+};
+$('logoutBtn').onclick = async ()=>{ await supabaseClient.auth.signOut(); await checkUser(); };
+
+$('addBtn').onclick = async ()=>{
+  showMsg('');
+  const userId = await getUserId();
+  if(!userId) return showMsg('Not logged in');
+  const payload = { user_id:userId, type:$('type').value, amount:Number($('amount').value), category:$('category').value, note:$('note').value, date:$('dateInput').value || new Date().toISOString().slice(0,10) };
+  let error=null;
+  if(editingId){
+    const r = await supabaseClient.from('transactions').update(payload).eq('id',editingId);
+    error=r.error; editingId=null; $('addBtn').innerText='Add Transaction';
+  } else {
+    const r = await supabaseClient.from('transactions').insert([payload]);
+    error=r.error;
+  }
+  if(error) showMsg(error.message);
+  else { $('amount').value=''; $('note').value=''; await loadTx(); }
+};
+
+$('backupBtn').onclick = ()=>{
+  const data = { transactions: allTx, categories: cats };
+  const blob = new Blob([JSON.stringify(data)], {type: 'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'money_app_backup_' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+};
+$('exportExcelBtn').onclick = ()=>{
+  const rows = [['Date','Type','Category','Amount','Note']];
+  allTx.forEach(tx => { rows.push([tx.date||'', tx.type, tx.category||'', tx.amount, tx.note||'']); });
+  let csvContent = "data:text/csv;charset=utf-8,";
+  rows.forEach(row => { csvContent += row.join(",") + "\r\n"; });
+  const link = document.createElement("a");
+  link.setAttribute("href", encodeURI(csvContent));
+  link.setAttribute("download", "money_transactions_" + new Date().toISOString().slice(0,10) + ".csv");
+  link.click();
+};
+
+renderCats();
+checkUser();
+</script>
+</body>
+</html>
